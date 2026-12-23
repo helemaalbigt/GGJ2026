@@ -115,6 +115,8 @@ public class BuildManager : MonoBehaviour
 
 	void Update()
 	{
+		if (MenuManager.IsPaused) return;
+
 		_mousePos = Mouse.current.position.ReadValue();
 		movementPlane.position = Camera.main.transform.position + Camera.main.transform.forward * 10f;
 
@@ -135,7 +137,7 @@ public class BuildManager : MonoBehaviour
 		if (Physics.Raycast(ray, out _interactionHit, raycastDistance, grabbableMask))
 		{
 			cursor.position = _interactionHit.point;
-			var grabbable = _interactionHit.collider.gameObject.GetComponent<Grabbable>();
+			var grabbable = _interactionHit.collider.GetComponentInParent<Grabbable>();
 			if (grabbable != null)
 			{
 				if (_hoveredBlock == null || (_hoveredBlock != grabbable && _grabbedBlock == null))

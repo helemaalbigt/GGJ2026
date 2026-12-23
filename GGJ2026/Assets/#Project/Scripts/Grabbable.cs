@@ -13,15 +13,19 @@ public class Grabbable : MonoBehaviour
 	[SerializeField] private float _moveableAngular;
 	[SerializeField] private float _unmoveableAngular;
 
+	private int _originalMeshLayer;
+
 	public void SetHovered(bool hovered)
 	{
 		if (hovered)
 		{
+			_originalMeshLayer = mesh.layer;
 			mesh.layer = LayerMask.NameToLayer("Outlined");
 		}
 		else
 		{
-			mesh.layer = LayerMask.NameToLayer("Default");
+			// the mesh can hold the colliders, so it has to stay on a layer in the grabbable mask
+			mesh.layer = _originalMeshLayer;
 		}
 	}
 

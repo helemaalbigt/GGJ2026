@@ -8,12 +8,26 @@ public class MenuManager : MonoBehaviour
     [SerializeField] private GameObject menuPanel;
 
     private bool _isPaused;
-    private GameController.GameState _currentGameState;
+    // Start non-pausable until GameController reports its real state.
+    private GameController.GameState _currentGameState = GameController.GameState.Intro;
+
+    public static bool IsPaused => Instance != null && Instance._isPaused;
 
     private void Awake()
     {
         if (Instance != null) { Destroy(gameObject); return; }
         Instance = this;
+    }
+
+    private void Start()
+    {
+        // GameController sets its initial state in Awake, possibly before our OnEnable subscribed.
+        _currentGameState = GameController.CurrentGameState;
+    }
+
+    private void OnDestroy()
+    {
+        if (Instance == this) Instance = null;
     }
 
     private void OnEnable()
@@ -37,13 +51,13 @@ public class MenuManager : MonoBehaviour
     private void Update()
     {
         if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
-            TryToggle();
+            TryTogglePause();
 
         if (Gamepad.current != null && Gamepad.current.startButton.wasPressedThisFrame)
-            TryToggle();
+            TryTogglePause();
     }
 
-    private void TryToggle()
+    private void TryTogglePause()
     {
         if (!_isPaused && !CanPause(_currentGameState))
             return;
@@ -63,6 +77,9 @@ public class MenuManager : MonoBehaviour
         menuPanel.SetActive(paused);
         Time.timeScale = paused ? 0f : 1f;
         AudioListener.pause = paused;
+
+        if (paused) CustomInputManager.DisableAllPlayerActions();
+        else CustomInputManager.EnableAllPlayerActions();
     }
 
     public void Resume() => SetPaused(false);

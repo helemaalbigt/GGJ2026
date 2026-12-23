@@ -6,7 +6,6 @@ public class SunController : MonoBehaviour
 	[SerializeField] private Transform startPosition;
 	[SerializeField] private Transform playPosition;
     [SerializeField] private Transform endPosition;
-    [SerializeField] private Color playColor;
 	[SerializeField] private Color endColor;
 	[SerializeField] private Gradient gradient;
     [SerializeField] private float speed = .2f;
@@ -15,6 +14,7 @@ public class SunController : MonoBehaviour
 
     private Light sunLight;
 	private float t;
+	private Color _outroStartColor;
 
 	private bool _doGameIntro = false;
     private bool _doGameOutro = false;
@@ -36,7 +36,7 @@ public class SunController : MonoBehaviour
 		sun.transform.rotation = startPosition.rotation;
 
 		sunLight.color = gradient.Evaluate(t);
-		sunLight.intensity = Mathf.Lerp(1f, 0.5f, t);
+		sunLight.intensity = 1f;
 	}
 
 	private void Update()
@@ -57,7 +57,7 @@ public class SunController : MonoBehaviour
     private void UpdateOutro()
     {
         t += Time.deltaTime * speed;
-        sunLight.color = Color.Lerp(endColor, playColor, t);
+        sunLight.color = Color.Lerp(_outroStartColor, endColor, t);
         sun.transform.position = Vector3.Lerp(playPosition.position, endPosition.position, t);
         sun.transform.rotation = Quaternion.Lerp(playPosition.rotation, endPosition.rotation, t);
         sunLight.intensity = Mathf.Lerp(playIntensity, .1f, t);
@@ -75,6 +75,7 @@ public class SunController : MonoBehaviour
 	public void StartOutro()
 	{
         t = 0;
+		_outroStartColor = sunLight.color;
 		_doGameOutro = true;
 		_doGameIntro = false;
     }

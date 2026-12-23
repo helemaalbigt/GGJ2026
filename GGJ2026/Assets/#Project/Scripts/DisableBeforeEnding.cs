@@ -20,7 +20,7 @@ public class DisableBeforeEnding : MonoBehaviour
 	}
 	private void OnDisable()
 	{
-		GameController.GameStateChanged += OnStateChanged;
+		GameController.GameStateChanged -= OnStateChanged;
 	}
 
 	#endregion

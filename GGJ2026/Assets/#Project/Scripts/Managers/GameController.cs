@@ -138,17 +138,20 @@ public class GameController : MonoBehaviour
 			switch (_playerState)
 			{
 				case PlayerState.Burning:
-					_burnTime += _burnRate * Time.deltaTime;
+					if (!CheatCodeManager.GodModeEnabled)
+					{
+						_burnTime += _burnRate * Time.deltaTime;
 
-					if (_burnTime > _maxBurnTime)
-					{
-						PlayerDeath();
-					}
-					else
-					{
-						// only play the burning sfx if you're not dead
-						if (!_imBurningSfx.isPlaying)
-							_imBurningSfx.Play();
+						if (_burnTime > _maxBurnTime)
+						{
+							PlayerDeath();
+						}
+						else
+						{
+							// only play the burning sfx if you're not dead
+							if (!_imBurningSfx.isPlaying)
+								_imBurningSfx.Play();
+						}
 					}
 
 					break;
